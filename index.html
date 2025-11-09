@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4F81BD">
+    <meta name="description" content="Tableau de Bord Bourse V4.2 - PWA Mobile">
+    <title>Tableau Bourse V4.2</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%234F81BD' width='192' height='192'/><text x='50%' y='50%' font-size='100' font-weight='bold' fill='white' text-anchor='middle' dominant-baseline='middle'>📊</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 24px;
+            color: #4F81BD;
+        }
+
+        header .version {
+            font-size: 12px;
+            color: #999;
+        }
+
+        nav {
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        nav li {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        nav button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            background: #f5f5f5;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        nav button:hover {
+            background: #e9e9e9;
+        }
+
+        nav button.active {
+            background: #4F81BD;
+            color: white;
+            border-bottom-color: #4F81BD;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #4F81BD;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #4F81BD;
+        }
+
+        .profile-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .profile-btn {
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .profile-btn.active {
+            transform: scale(1.05);
+            border-width: 3px;
+        }
+
+        .profile-btn.conservateur {
+            border-color: #92D050;
+        }
+
+        .profile-btn.conservateur.active {
+            background: #92D050;
+            color: white;
+            border-color: #92D050;
+        }
+
+        .profile-btn.equilibre {
+            border-color: #FFC000;
+        }
+
+        .profile-btn.equilibre.active {
+            background: #FFC000;
+            color: white;
+            border-color: #FFC000;
+        }
+
+        .profile-btn.agressif {
+            border-color: #C00000;
+        }
+
+        .profile-btn.agressif.active {
+            background: #C00000;
+            color: white;
+            border-color: #C00000;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        table th {
+            background: #f5f5f5;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+            color: #555;
+            border-bottom: 2px solid #ddd;
+        }
+
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .summary-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid #4F81BD;
+        }
+
+        .summary-item .label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .summary-item .value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #4F81BD;
+        }
+
+        .summary-item.positive .value {
+            color: #92D050;
+        }
+
+        .summary-item.negative .value {
+            color: #C00000;
+        }
+
+        .comparison-table {
+            margin-top: 15px;
+            overflow-x: auto;
+        }
+
+        .comparison-table table {
+            min-width: 100%;
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .action-row.buy {
+            border-left: 4px solid #92D050;
+        }
+
+        .action-row.sell {
+            border-left: 4px solid #C00000;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            header h1 {
+                margin-bottom: 10px;
+            }
+
+            nav ul {
+                flex-direction: column;
+            }
+
+            nav li {
+                min-width: 0;
+            }
+
+            nav button {
+                padding: 12px;
+                font-size: 12px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            table th, table td {
+                padding: 8px;
+            }
+
+            .profile-selector {
+                grid-template-columns: 1fr;
+            }
+
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .alert-warning {
+            background: #FFF3CD;
+            border-left: 4px solid #FFC000;
+            color: #856404;
+        }
+
+        .alert-info {
+            background: #D1ECF1;
+            border-left: 4px solid #17A2B8;
+            color: #0C5460;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>📊 Tableau de Bord Bourse</h1>
+                <div class="version">V4.2 - PWA Mobile</div>
+            </div>
+        </header>
+
+        <nav>
+            <ul>
+                <li><button class="nav-btn active" data-section="dashboard">Dashboard</button></li>
+                <li><button class="nav-btn" data-section="comparaison">Comparaison</button></li>
+                <li><button class="nav-btn" data-section="recommandations">Recommandations</button></li>
+                <li><button class="nav-btn" data-section="technique">Technique</button></li>
+                <li><button class="nav-btn" data-section="aide">Aide</button></li>
+            </ul>
+        </nav>
+
+        <!-- SECTION 1: DASHBOARD -->
+        <section id="dashboard" class="section active">
+            <div class="card">
+                <h2>💰 Générateur de Recommandations</h2>
+
+                <div class="input-group">
+                    <label for="montant">Montant à investir (€)</label>
+                    <input type="number" id="montant" value="10000" min="100" max="1000000" step="100">
+                </div>
+
+                <div class="input-group">
+                    <label>Choisir un profil</label>
+                    <div class="profile-selector">
+                        <button class="profile-btn conservateur active" data-profile="conservateur">
+                            🛡️ Conservateur
+                        </button>
+                        <button class="profile-btn equilibre" data-profile="equilibre">
+                            ⚖️ Équilibré
+                        </button>
+                        <button class="profile-btn agressif" data-profile="agressif">
+                            🚀 Agressif
+                        </button>
+                    </div>
+                </div>
+
+                <button class="btn-primary" id="generateBtn">✨ Générer Recommandations</button>
+            </div>
+
+            <div class="card" id="profileInfo">
+                <h2 id="profileTitle">🛡️ Profil Conservateur</h2>
+                <div id="profileParams"></div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: COMPARAISON -->
+        <section id="comparaison" class="section">
+            <div class="card">
+                <h2>📊 Comparaison des 3 Profils</h2>
+                <div class="comparison-table">
+                    <table id="comparisonTable">
+                        <thead>
+                            <tr>
+                                <th>Paramètre</th>
+                                <th style="background: #92D050;">🛡️ Conservateur</th>
+                                <th style="background: #FFC000;">⚖️ Équilibré</th>
+                                <th style="background: #C00000;">🚀 Agressif</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: RECOMMANDATIONS -->
+        <section id="recommandations" class="section">
+            <div class="card">
+                <h2 id="recTitle">Actions Recommandées</h2>
+
+                <h3 style="margin-top: 20px; color: #92D050;">🟢 Actions à Acheter</h3>
+                <table id="buyTable">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Ticker</th>
+                            <th>Nom</th>
+                            <th>Secteur</th>
+                            <th>Qty</th>
+                            <th>Prix</th>
+                            <th>Montant</th>
+                            <th>Stop Loss</th>
+                            <th>Take Profit</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <h3 style="margin-top: 20px; color: #C00000;">🔴 Top 5 Actions à Vendre</h3>
+                <table id="sellTable">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Ticker</th>
+                            <th>Raison</th>
+                            <th>Urgence</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <h3 style="margin-top: 20px;">📈 Résumé du Portefeuille</h3>
+                <div class="summary">
+                    <div class="summary-item">
+                        <div class="label">Total Investi</div>
+                        <div class="value" id="totalInvesti">0€</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="label">Nombre Actions</div>
+                        <div class="value" id="nbActions">0</div>
+                    </div>
+                    <div class="summary-item positive">
+                        <div class="label">Gain Potentiel</div>
+                        <div class="value" id="gainPotentiel">0€</div>
+                    </div>
+                    <div class="summary-item negative">
+                        <div class="label">Perte Max</div>
+                        <div class="value" id="perteMax">0€</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="label">Ratio R/G</div>
+                        <div class="value" id="ratioRG">0</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: ANALYSE TECHNIQUE -->
+        <section id="technique" class="section">
+            <div class="card">
+                <h2>📈 Indicateurs Techniques par Profil</h2>
+                <table id="techTable">
+                    <thead>
+                        <tr>
+                            <th>Indicateur</th>
+                            <th style="background: #92D050; color: white;">Conservateur</th>
+                            <th style="background: #FFC000; color: white;">Équilibré</th>
+                            <th style="background: #C00000; color: white;">Agressif</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECTION 5: AIDE -->
+        <section id="aide" class="section">
+            <div class="card">
+                <h2>❓ Guide & FAQ</h2>
+
+                <div class="alert alert-info">
+                    <strong>Comment utiliser?</strong><br>
+                    1. Entrez votre montant à investir<br>
+                    2. Choisissez un profil<br>
+                    3. Cliquez "Générer Recommandations"<br>
+                    4. Consultez les actions recommandées et les stops/TP
+                </div>
+
+                <h3 style="margin-top: 20px; color: #4F81BD;">Questions Fréquentes</h3>
+
+                <h4>Quel profil dois-je choisir?</h4>
+                <p>Commencez par <strong>Équilibré</strong> si vous êtes nouveau. C'est un bon compromis entre gains et risque.</p>
+
+                <h4>Que signifie Stop Loss?</h4>
+                <p>C'est le prix limite de vente pour <strong>limiter vos pertes</strong>. Si l'action descend jusqu'à ce prix, elle est vendue automatiquement.</p>
+
+                <h4>Que signifie Take Profit?</h4>
+                <p>C'est le prix limite de vente pour <strong>sécuriser vos gains</strong>. Si l'action monte jusqu'à ce prix, elle est vendue automatiquement.</p>
+
+                <h4>Quel est le meilleur profil?</h4>
+                <p><strong>Conservateur</strong>: retraité, risquophobe<br>
+                <strong>Équilibré</strong>: investisseur moyen, patient<br>
+                <strong>Agressif</strong>: trader expérimenté</p>
+
+                <div class="alert alert-warning" style="margin-top: 20px;">
+                    <strong>⚠️ Avertissement:</strong> Cette application est à titre informatif. Les données sont fictives. Ne pas investir sans conseil professionnel. Les performances passées ne garantissent pas les résultats futurs.
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // ============================================
+        // DONNÉES
+        // ============================================
+
+        const profiles = {
+            conservateur: {
+                nom: "Conservateur",
+                emoji: "🛡️",
+                couleur: "#92D050",
+                scoreAchatMin: 9,
+                stopLoss: -5,
+                takeProfit: 5,
+                maxParAction: 5,
+                maxParSecteur: 15,
+                actionsMax: 6,
+                tech_vs_fond: "30/70",
+                roi_min: 5,
+                roi_max: 10,
+                risque_min: 2,
+                risque_max: 3,
+                description: "Très prudent, retraité, long terme"
+            },
+            equilibre: {
+                nom: "Équilibré",
+                emoji: "⚖️",
+                couleur: "#FFC000",
+                scoreAchatMin: 7,
+                stopLoss: -3,
+                takeProfit: 10,
+                maxParAction: 10,
+                maxParSecteur: 20,
+                actionsMax: 10,
+                tech_vs_fond: "50/50",
+                roi_min: 20,
+                roi_max: 25,
+                risque_min: 8,
+                risque_max: 10,
+                description: "Équilibré, patient 2-5 ans"
+            },
+            agressif: {
+                nom: "Agressif",
+                emoji: "🚀",
+                couleur: "#C00000",
+                scoreAchatMin: 6,
+                stopLoss: -2,
+                takeProfit: 15,
+                maxParAction: 15,
+                maxParSecteur: 25,
+                actionsMax: 15,
+                tech_vs_fond: "70/30",
+                roi_min: 40,
+                roi_max: 50,
+                risque_min: 20,
+                risque_max: 30,
+                description: "Trader actif, volatilité OK"
+            }
+        };
+
+        const actions = [
+            { ticker: "CA.PA", nom: "Carrefour", secteur: "Distribution", prix: 30 },
+            { ticker: "AIR.PA", nom: "Airbus", secteur: "Aéronautique", prix: 130 },
+            { ticker: "BNP.PA", nom: "BNP Paribas", secteur: "Banque", prix: 50 },
+            { ticker: "ORA.PA", nom: "Orange", secteur: "Télécom", prix: 11 },
+            { ticker: "SAF.PA", nom: "Safran", secteur: "Industrie", prix: 115 },
+            { ticker: "ENGI.PA", nom: "Engie", secteur: "Énergie", prix: 8.50 },
+            { ticker: "RMS.PA", nom: "Hermès", secteur: "Luxe", prix: 800 },
+            { ticker: "EL.PA", nom: "EssilorLuxottica", secteur: "Luxe", prix: 60 },
+            { ticker: "SGO.PA", nom: "Saint-Gobain", secteur: "Matériaux", prix: 35 },
+            { ticker: "ML.PA", nom: "Michelin", secteur: "Industrie", prix: 20 },
+            { ticker: "MC.PA", nom: "LVMH", secteur: "Luxe", prix: 650 },
+            { ticker: "CS.PA", nom: "AXA", secteur: "Assurance", prix: 32 },
+            { ticker: "DG.PA", nom: "Vinci", secteur: "BTP", prix: 85 },
+            { ticker: "SAN.PA", nom: "Sanofi", secteur: "Santé", prix: 90 },
+            { ticker: "TTE.PA", nom: "TotalEnergies", secteur: "Énergie", prix: 58 }
+        ];
+
+        const indicateurs = {
+            conservateur: {
+                rsi: "40-70",
+                macd: ">> Signal",
+                adx: "> 30",
+                obv: "Croissant",
+                vwap: "Prix >> VWAP",
+                sar: "SAR << Prix"
+            },
+            equilibre: {
+                rsi: "30-70",
+                macd: "> Signal",
+                adx: "> 25",
+                obv: "Positif",
+                vwap: "Prix > VWAP",
+                sar: "SAR < Prix"
+            },
+            agressif: {
+                rsi: "20-80",
+                macd: "Croise",
+                adx: "> 20",
+                obv: "N/A",
+                vwap: "Prix >= VWAP",
+                sar: "SAR proche Prix"
+            }
+        };
+
+        // ============================================
+        // VARIABLES GLOBALES
+        // ============================================
+
+        let currentProfile = "conservateur";
+        let currentRecommendations = [];
+
+        // ============================================
+        // NAVIGATION
+        // ============================================
+
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+            btn.addEventListener("click", function() {
+                const section = this.getAttribute("data-section");
+
+                document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+                document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+
+                document.getElementById(section).classList.add("active");
+                this.classList.add("active");
+            });
+        });
+
+        // ============================================
+        // SÉLECTION PROFIL
+        // ============================================
+
+        document.querySelectorAll(".profile-btn").forEach(btn => {
+            btn.addEventListener("click", function() {
+                document.querySelectorAll(".profile-btn").forEach(b => b.classList.remove("active"));
+                this.classList.add("active");
+                currentProfile = this.getAttribute("data-profile");
+                updateProfileInfo();
+            });
+        });
+
+        // ============================================
+        // MISE À JOUR INFO PROFIL
+        // ============================================
+
+        function updateProfileInfo() {
+            const profile = profiles[currentProfile];
+            document.getElementById("profileTitle").innerHTML = `${profile.emoji} Profil ${profile.nom}`;
+
+            const params = `
+                <p><strong>Score Achat Minimum:</strong> ${profile.scoreAchatMin}/10</p>
+                <p><strong>Stop Loss:</strong> ${profile.stopLoss}%</p>
+                <p><strong>Take Profit:</strong> +${profile.takeProfit}%</p>
+                <p><strong>Max par Action:</strong> ${profile.maxParAction}%</p>
+                <p><strong>Nombre Actions Max:</strong> ${profile.actionsMax}</p>
+                <p><strong>Technique/Fondamental:</strong> ${profile.tech_vs_fond}</p>
+                <p><strong>ROI Attendu:</strong> ${profile.roi_min}-${profile.roi_max}%</p>
+                <p><strong>Risque Maximal:</strong> ${profile.risque_min}-${profile.risque_max}%</p>
+                <p style="margin-top: 10px; font-style: italic; color: #666;"><strong>Profil Idéal:</strong> ${profile.description}</p>
+            `;
+            document.getElementById("profileParams").innerHTML = params;
+        }
+
+        // ============================================
+        // GÉNÉRATION RECOMMANDATIONS
+        // ============================================
+
+        document.getElementById("generateBtn").addEventListener("click", function() {
+            const montant = parseInt(document.getElementById("montant").value);
+            const profile = profiles[currentProfile];
+
+            // Générer les actions
+            currentRecommendations = [];
+            const shuffled = actions.sort(() => 0.5 - Math.random());
+
+            for (let i = 0; i < Math.min(profile.actionsMax, shuffled.length); i++) {
+                const action = shuffled[i];
+                const score = Math.round(Math.random() * (10 - profile.scoreAchatMin) + profile.scoreAchatMin);
+                const montantParAction = montant / profile.actionsMax;
+                const quantite = Math.floor(montantParAction / action.prix);
+                const stopLoss = action.prix * (1 + profile.stopLoss / 100);
+                const takeProfit = action.prix * (1 + profile.takeProfit / 100);
+
+                currentRecommendations.push({
+                    ...action,
+                    score,
+                    quantite,
+                    montantInvesti: quantite * action.prix,
+                    stopLoss: stopLoss.toFixed(2),
+                    takeProfit: takeProfit.toFixed(2)
+                });
+            }
+
+            // Afficher les recommandations
+            displayRecommendations();
+
+            // Afficher la section recommandations
+            document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+            document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+            document.getElementById("recommandations").classList.add("active");
+            document.querySelector('[data-section="recommandations"]').classList.add("active");
+
+            // Scroll vers le bas
+            setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 100);
+        });
+
+        // ============================================
+        // AFFICHAGE RECOMMANDATIONS
+        // ============================================
+
+        function displayRecommendations() {
+            const profile = profiles[currentProfile];
+            const montant = parseInt(document.getElementById("montant").value);
+
+            // Tableau achat
+            const buyTableBody = document.querySelector("#buyTable tbody");
+            buyTableBody.innerHTML = "";
+
+            let totalInvesti = 0;
+            let gainPotentiel = 0;
+            let perteMax = 0;
+
+            currentRecommendations.forEach((action, idx) => {
+                totalInvesti += action.montantInvesti;
+                gainPotentiel += (action.quantite * (action.takeProfit - action.prix));
+                perteMax += (action.quantite * (action.stopLoss - action.prix));
+
+                const row = `<tr class="action-row buy">
+                    <td>${idx + 1}</td>
+                    <td><strong>${action.ticker}</strong></td>
+                    <td>${action.nom}</td>
+                    <td>${action.secteur}</td>
+                    <td>${action.quantite}</td>
+                    <td>${action.prix}€</td>
+                    <td><strong>${action.montantInvesti}€</strong></td>
+                    <td style="color: red;">${action.stopLoss}€</td>
+                    <td style="color: green;">${action.takeProfit}€</td>
+                </tr>`;
+                buyTableBody.innerHTML += row;
+            });
+
+            // Tableau vente (Top 5)
+            const sellTableBody = document.querySelector("#sellTable tbody");
+            sellTableBody.innerHTML = "";
+            const sellActions = shuffled.slice(0, 5);
+
+            sellActions.forEach((action, idx) => {
+                const row = `<tr class="action-row sell">
+                    <td>${idx + 1}</td>
+                    <td><strong>${action.ticker}</strong></td>
+                    <td>RSI > 70, MACD ↓</td>
+                    <td style="color: red;">⚠️ Urgent</td>
+                </tr>`;
+                sellTableBody.innerHTML += row;
+            });
+
+            // Résumé
+            document.getElementById("recTitle").innerHTML = `${profile.emoji} Actions Recommandées - Profil ${profile.nom}`;
+            document.getElementById("totalInvesti").innerHTML = totalInvesti + "€";
+            document.getElementById("nbActions").innerHTML = currentRecommendations.length;
+            document.getElementById("gainPotentiel").innerHTML = "+" + Math.round(gainPotentiel) + "€";
+            document.getElementById("perteMax").innerHTML = Math.round(perteMax) + "€";
+
+            const ratio = Math.abs(gainPotentiel / perteMax).toFixed(2);
+            document.getElementById("ratioRG").innerHTML = "1:" + ratio;
+        }
+
+        // ============================================
+        // TABLEAU COMPARAISON
+        // ============================================
+
+        function initComparison() {
+            const tbody = document.querySelector("#comparisonTable tbody");
+            const params = [
+                { label: "Score Achat Min", key: "scoreAchatMin" },
+                { label: "Stop Loss (%)", key: "stopLoss" },
+                { label: "Take Profit (%)", key: "takeProfit" },
+                { label: "Max par Action (%)", key: "maxParAction" },
+                { label: "Max par Secteur (%)", key: "maxParSecteur" },
+                { label: "Actions Max", key: "actionsMax" },
+                { label: "Technique/Fond", key: "tech_vs_fond" },
+                { label: "ROI Attendu (%)", key: "roi_min", key2: "roi_max" },
+                { label: "Risque Max (%)", key: "risque_min", key2: "risque_max" }
+            ];
+
+            params.forEach(param => {
+                const conservateur = param.key2 ? `${profiles.conservateur[param.key]}-${profiles.conservateur[param.key2]}` : profiles.conservateur[param.key];
+                const equilibre = param.key2 ? `${profiles.equilibre[param.key]}-${profiles.equilibre[param.key2]}` : profiles.equilibre[param.key];
+                const agressif = param.key2 ? `${profiles.agressif[param.key]}-${profiles.agressif[param.key2]}` : profiles.agressif[param.key];
+
+                const row = `<tr>
+                    <td><strong>${param.label}</strong></td>
+                    <td style="color: #92D050; font-weight: bold;">${conservateur}</td>
+                    <td style="color: #FFC000; font-weight: bold;">${equilibre}</td>
+                    <td style="color: #C00000; font-weight: bold;">${agressif}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // ============================================
+        // TABLEAU TECHNIQUE
+        // ============================================
+
+        function initTechnique() {
+            const tbody = document.querySelector("#techTable tbody");
+            const indicators = ["rsi", "macd", "adx", "obv", "vwap", "sar"];
+
+            indicators.forEach(ind => {
+                const row = `<tr>
+                    <td><strong>${ind.toUpperCase()}</strong></td>
+                    <td>${indicateurs.conservateur[ind]}</td>
+                    <td>${indicateurs.equilibre[ind]}</td>
+                    <td>${indicateurs.agressif[ind]}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // ============================================
+        // INITIALISATION
+        // ============================================
+
+        window.addEventListener("load", function() {
+            updateProfileInfo();
+            initComparison();
+            initTechnique();
+
+            // Enregistrer le service worker
+            if ("serviceWorker" in navigator) {
+                navigator.serviceWorker.register("sw.js").catch(err => console.log("SW registration failed"));
+            }
+        });
+    </script>
+</body>
+</html>
